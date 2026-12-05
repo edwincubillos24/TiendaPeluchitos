@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Peluchitos.com — Sistema minimalista de gestión de inventario para peluches de superhéroes.">
+    <title>Peluchitos.com — Inventario</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="site-header">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z" />
+                        <path d="M9.5 11.5l1.8 1.8 3.5-3.8" />
+                    </svg>
+                </span>
+                <div class="brand-text">
+                    <h1 class="brand-title">Peluchitos.com</h1>
+                    <p class="brand-subtitle">Inventario de peluches de superhéroes</p>
+                </div>
+            </div>
+
+            <button type="button" id="btn-nuevo-peluche" class="btn btn-primary">
+                <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Nuevo peluche</span>
+            </button>
+        </header>
+
+        <main class="main-content">
+            <!-- Sección 1: Lista de peluches -->
+            <section id="seccion-lista" class="card-section" aria-labelledby="titulo-lista">
+                <div class="section-header">
+                    <div class="section-title-group">
+                        <h2 id="titulo-lista" class="section-title">Lista de peluches</h2>
+                        <span id="contador-inventario" class="count-badge">0 ítems</span>
+                    </div>
+                </div>
+
+                <!-- Estado vacío -->
+                <div id="estado-vacio" class="empty-state">
+                    <div class="empty-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                            <path d="m3.3 7 8.7 5 8.7-5" />
+                            <path d="M12 22V12" />
+                        </svg>
+                    </div>
+                    <h3 class="empty-title">El inventario está vacío</h3>
+                    <p class="empty-description">
+                        Aún no hay peluches registrados. Agrega el primer peluche de superhéroe para comenzar.
+                    </p>
+                    <button type="button" id="btn-agregar-vacio" class="btn btn-secondary">
+                        Agregar primer peluche
+                    </button>
+                </div>
+
+                <!-- Listado de ítems -->
+                <div id="contenedor-lista" class="inventory-wrapper hidden">
+                    <div class="inventory-header" aria-hidden="true">
+                        <span>Nombre</span>
+                        <span>Precio</span>
+                        <span>Existencias</span>
+                        <span class="text-right">Acciones</span>
+                    </div>
+                    <ul id="lista-peluches" class="inventory-list" aria-live="polite"></ul>
+                </div>
+
+                <!-- Plantilla para cada peluche en la lista -->
+                <template id="template-peluche-item">
+                    <li class="inventory-item" data-id="">
+                        <div class="item-cell item-name-cell">
+                            <span class="mobile-label">Nombre</span>
+                            <span class="item-nombre"></span>
+                        </div>
+                        <div class="item-cell item-price-cell">
+                            <span class="mobile-label">Precio</span>
+                            <span class="item-precio"></span>
+                        </div>
+                        <div class="item-cell item-stock-cell">
+                            <span class="mobile-label">Existencias</span>
+                            <span class="stock-badge item-existencia"></span>
+                        </div>
+                        <div class="item-cell item-actions">
+                            <button type="button" class="icon-btn icon-btn-edit" aria-label="Editar peluche" title="Editar">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 20h9" />
+                                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                                </svg>
+                            </button>
+                            <button type="button" class="icon-btn icon-btn-delete" aria-label="Eliminar peluche" title="Eliminar">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 6h18" />
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                    <line x1="10" y1="11" x2="10" y2="17" />
+                                    <line x1="14" y1="11" x2="14" y2="17" />
+                                </svg>
+                            </button>
+                        </div>
+                    </li>
+                </template>
+            </section>
+
+            <!-- Sección 2: Crear nuevo peluche -->
+            <section id="seccion-crear" class="card-section hidden" aria-labelledby="titulo-crear">
+                <div class="section-header">
+                    <div>
+                        <h2 id="titulo-crear" class="section-title">Crear nuevo peluche</h2>
+                        <p class="section-subtitle">Ingresa los datos del peluche para agregarlo al inventario.</p>
+                    </div>
+                    <button type="button" id="btn-cerrar-crear" class="icon-btn" aria-label="Cerrar formulario de creación" title="Cerrar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+
+                <form id="form-crear" class="minimal-form" novalidate>
+                    <div class="form-grid">
+                        <div class="form-field form-field-full">
+                            <label for="crear-nombre" class="form-label">Nombre del peluche</label>
+                            <input
+                                type="text"
+                                id="crear-nombre"
+                                name="nombre"
+                                class="form-input"
+                                placeholder="Ej. Spider-Man Clásico"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-field">
+                            <label for="crear-existencia" class="form-label">Existencia</label>
+                            <input
+                                type="number"
+                                id="crear-existencia"
+                                name="existencia"
+                                class="form-input"
+                                placeholder="0"
+                                min="0"
+                                step="1"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-field">
+                            <label for="crear-precio" class="form-label">Precio ($)</label>
+                            <input
+                                type="number"
+                                id="crear-precio"
+                                name="precio"
+                                class="form-input"
+                                placeholder="0.00"
+                                min="0"
+                                step="0.01"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" id="btn-cancelar-crear" class="btn btn-ghost">Cancelar</button>
+                        <button type="submit" id="btn-guardar-crear" class="btn btn-primary">Guardar peluche</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Sección 3: Modificar peluche -->
+            <section id="seccion-modificar" class="card-section hidden" aria-labelledby="titulo-modificar">
+                <div class="section-header">
+                    <div>
+                        <h2 id="titulo-modificar" class="section-title">Modificar peluche</h2>
+                        <p class="section-subtitle">Actualiza la información del peluche seleccionado.</p>
+                    </div>
+                    <button type="button" id="btn-cerrar-modificar" class="icon-btn" aria-label="Cerrar formulario de edición" title="Cerrar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+
+                <form id="form-modificar" class="minimal-form" novalidate>
+                    <input type="hidden" id="modificar-id" name="id">
+
+                    <div class="form-grid">
+                        <div class="form-field form-field-full">
+                            <label for="modificar-nombre" class="form-label">Nombre del peluche</label>
+                            <input
+                                type="text"
+                                id="modificar-nombre"
+                                name="nombre"
+                                class="form-input"
+                                placeholder="Nombre del peluche"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-field">
+                            <label for="modificar-existencia" class="form-label">Existencia</label>
+                            <input
+                                type="number"
+                                id="modificar-existencia"
+                                name="existencia"
+                                class="form-input"
+                                placeholder="0"
+                                min="0"
+                                step="1"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-field">
+                            <label for="modificar-precio" class="form-label">Precio ($)</label>
+                            <input
+                                type="number"
+                                id="modificar-precio"
+                                name="precio"
+                                class="form-input"
+                                placeholder="0.00"
+                                min="0"
+                                step="0.01"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" id="btn-cancelar-modificar" class="btn btn-ghost">Cancelar</button>
+                        <button type="submit" id="btn-guardar-modificar" class="btn btn-primary">Guardar cambios</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <p>Peluchitos.com &middot; Gestión de inventario</p>
+        </footer>
+    </div>
+
+    <!-- Sección 4: Eliminar peluche (Dialog de confirmación) -->
+    <dialog id="dialog-eliminar" class="confirm-dialog" aria-labelledby="titulo-eliminar" aria-describedby="descripcion-eliminar">
+        <div class="dialog-body">
+            <div class="dialog-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+            </div>
+            <h2 id="titulo-eliminar" class="dialog-title">Eliminar peluche</h2>
+            <p id="descripcion-eliminar" class="dialog-description">
+                ¿Estás seguro de que deseas eliminar <strong id="eliminar-nombre-item">este peluche</strong> del inventario? Esta acción no se puede deshacer.
+            </p>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" id="btn-cancelar-eliminar" class="btn btn-ghost">Cancelar</button>
+            <button type="button" id="btn-confirmar-eliminar" class="btn btn-danger">Eliminar</button>
+        </div>
+    </dialog>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
